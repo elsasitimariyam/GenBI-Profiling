@@ -1,0 +1,183 @@
+/* --- GEN Z x GENBI PALETTE --- */
+:root {
+    /* Warna Utama (Tetap sesuai Logo) */
+    --genbi-blue: #005494;
+    --genbi-red:  #E31E2D;
+    
+    /* Warna Turunan (Biar lebih Pop & Trendy) */
+    --genbi-blue-gradient: linear-gradient(135deg, #005494 0%, #007aff 100%); /* Gradasi Biru ke Biru Langit */
+    --genbi-red-gradient: linear-gradient(45deg, #E31E2D 0%, #ff6b6b 100%);   /* Gradasi Merah ke Pink-ish */
+    
+    /* Background Modern */
+    --bg-color: #f0f4f8; 
+    --glass-white: rgba(255, 255, 255, 0.9);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-color);
+    color: #2d3436;
+    overflow-x: hidden;
+    
+    /* --- TAMBAHAN PENTING (Agar Footer di Bawah) --- */
+    min-height: 100vh;      /* Minimal tinggi website = tinggi layar HP/Laptop */
+    display: flex;          /* Mengaktifkan mode fleksibel */
+    flex-direction: column; /* Menyusun elemen dari atas ke bawah */
+}
+
+/* --- NAVBAR MODERN (Floating Style) --- */
+.navbar-custom {
+    background: var(--genbi-blue-gradient); /* Pakai Gradasi */
+    padding: 15px 0;
+    box-shadow: 0 10px 30px rgba(0, 84, 148, 0.3); /* Bayangan Biru Pudar */
+}
+
+.navbar-brand {
+    font-weight: 800; /* Lebih tebal */
+    letter-spacing: -0.5px; /* Huruf agak rapat (Trendy) */
+    color: white !important;
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.85) !important;
+    font-weight: 500;
+    margin-left: 10px;
+    padding: 8px 15px !important;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+/* Efek Hover Menu: Jadi putih transparan */
+.nav-link:hover, .nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: white !important;
+    transform: translateY(-2px);
+}
+
+/* --- TOMBOL "GEN Z" (Pill Shape & Glow) --- */
+.btn-gold {
+    background: var(--genbi-red-gradient); /* Gradasi Merah */
+    color: white;
+    font-weight: 700;
+    border-radius: 50px; /* Bulat banget */
+    padding: 12px 30px;
+    border: none;
+    box-shadow: 0 5px 15px rgba(227, 30, 45, 0.4); /* Glow Merah */
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efek membal (bouncy) */
+}
+
+.btn-gold:hover {
+    transform: translateY(-4px) scale(1.05); /* Naik & Membesar dikit */
+    box-shadow: 0 10px 25px rgba(227, 30, 45, 0.6); /* Glow makin terang */
+    color: white;
+}
+
+/* --- HERO SECTION --- */
+.hero-section {
+    position: relative;
+    /* Overlay Gradient Biru biar teks kebaca */
+    background: linear-gradient(180deg, rgba(0, 84, 148, 0.85) 0%, rgba(0, 40, 80, 0.95) 100%), url('https://source.unsplash.com/1600x900/?students,happy');
+    background-size: cover;
+    background-position: center;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    color: white;
+    clip-path: ellipse(150% 100% at 50% 0%); /* Membuat lengkungan di bawah banner (Wave effect) */
+}
+
+/* --- KARTU (CARDS) Modern --- */
+.card {
+    border: none;
+    border-radius: 20px; /* Sudut tumpul */
+    background: white;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05); /* Bayangan halus */
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.card:hover {
+    transform: translateY(-10px); /* Naik tinggi saat dihover */
+    box-shadow: 0 20px 40px rgba(0, 84, 148, 0.15); /* Bayangan jadi biru saat hover */
+}
+
+.card-img-top {
+    border-radius: 20px 20px 0 0; /* Gambar atas ikut bulat */
+}
+
+/* Badge Kategori */
+.badge {
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* --- TEXT HIGHLIGHTS --- */
+.text-gold {
+    background: var(--genbi-red-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent; /* Teks jadi gradasi merah */
+    font-weight: 800;
+}
+
+.page-title {
+    color: var(--genbi-blue);
+    font-weight: 800;
+    margin-bottom: 40px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    display: inline-block;
+}
+
+/* Garis bawah judul yang estetik */
+.page-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 5px;
+    background: var(--genbi-red-gradient);
+    margin: 10px auto 0;
+    border-radius: 10px;
+}
+
+footer {
+    background: linear-gradient(135deg, #051025 0%, #0B1F45 100%);
+    color: white;
+    padding-top: 60px;
+    padding-bottom: 30px;
+    
+    /* --- TAMBAHAN PENTING --- */
+    margin-top: auto; /* Ini yang mendorong footer mentok ke paling bawah */
+    
+    border-top-left-radius: 50px;
+    border-top-right-radius: 50px;
+}
+
+/* ===== NAVBAR LOGO FIX SIZE ===== */
+.navbar-brand {
+    padding: 0;
+}
+
+.navbar-logo img {
+    height: 32px !important;
+    width: auto !important;
+    max-height: 32px !important;
+    object-fit: contain;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .navbar-logo img {
+        height: 26px !important;
+    }
+}
+
+.navbar img {
+    max-height: 32px !important;
+}
+
+
+
