@@ -1,620 +1,441 @@
 <?php 
-// 1. Panggil Header & Navbar
+// 1. Panggil Header, Navbar, & Koneksi
 include 'includes/header.php'; 
 include 'includes/navbar.php'; 
+include 'koneksi.php'; // Tambahkan pemanggilan database
+
+// Ambil 5 data dokumentasi (kegiatan) terbaru berdasarkan ID menurun
+$query_dokumentasi = mysqli_query($koneksi, "SELECT * FROM kegiatan ORDER BY id DESC LIMIT 5");
+
+// Ambil 3 data artikel (GenBI Journal) terbaru berdasarkan ID menurun
+$query_artikel = mysqli_query($koneksi, "SELECT * FROM artikel ORDER BY id DESC LIMIT 3");
 ?>
 
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
-    .gallery-card { overflow: hidden; position: relative; cursor: pointer; }
-    .gallery-card img { transition: transform 0.5s ease; width: 100%; height: 100%; object-fit: cover; }
-    .gallery-card:hover img { transform: scale(1.1); }
-    .gallery-overlay {
-        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
-        opacity: 0; transition: opacity 0.3s ease;
+    :root {
+        --primary-color: #213D89; /* Biru Gelap GenBI */
+        --primary-light: #e0e7ff; 
+        --accent-color: #d4af37;  /* Emas GenBI */
+        --danger-color: #ce3a3a;  
+        --light-bg: #f8fafc;      
+        --dark-text: #0f172a;
+        --gray-text: #64748b;
     }
-    .gallery-card:hover .gallery-overlay { opacity: 1; }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--light-bg);
+        color: var(--dark-text);
+    }
+
+    /* ==============================================
+       HERO & MENU (Video Background)
+       ============================================== */
+    .hero-section {
+        padding: 160px 0 140px;
+        min-height: 75vh;
+        display: flex; 
+        align-items: center; 
+        position: relative;
+        overflow: hidden; 
+    }
+    .hero-video-bg {
+        position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%;
+        width: auto; height: auto; transform: translateX(-50%) translateY(-50%);
+        z-index: -2; object-fit: cover; 
+    }
+    .hero-overlay {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(15, 23, 42, 0.7); z-index: -1;
+    }
+    .hero-section .container { position: relative; z-index: 1; }
     
-    /* Efek hover untuk angka statistik */
-    .hover-scale {
-        transition: transform 0.3s ease;
-        display: block;
+    .hero-title-script { font-family: 'Caveat', cursive; font-size: 3rem; color: #fff; margin-bottom: 0; display: block; letter-spacing: 1px; }
+    .hero-title-main { font-size: 5rem; font-weight: 700; color: #fff; line-height: 1.1; }
+    .hero-title-main span { color: var(--accent-color); }
+    .hero-subtitle { color: #f1f5f9; font-size: 1.15rem; max-width: 780px; margin-top: 25px; margin-bottom: 40px; line-height: 1.7; }
+    
+    .btn-primary-custom { background-color: var(--primary-color); color: white !important; border-radius: 50px; padding: 12px 32px; font-weight: 500; border: 2px solid var(--primary-color); transition: 0.3s; }
+    .btn-primary-custom:hover { background-color: #152b69; border-color: #152b69; transform: translateY(-2px); }
+    .btn-outline-white { background-color: transparent; color: white !important; border: 2px solid white; border-radius: 50px; padding: 12px 32px; transition: 0.3s; font-weight: 500; }
+    .btn-outline-white:hover { background-color: white; color: var(--primary-color) !important; transform: translateY(-2px); }
+
+    .floating-menu { background: white; border-radius: 16px; padding: 10px 20px; box-shadow: 0 12px 40px rgba(0,0,0,0.08); margin-top: -50px; position: relative; z-index: 20; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(226, 232, 240, 0.8); overflow-x: auto;}
+    .menu-item { text-align: center; text-decoration: none; color: var(--gray-text); font-size: 0.8rem; font-weight: 600; min-width: 90px; padding: 12px 8px; border-radius: 12px; transition: 0.25s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .menu-item i { font-size: 1.4rem; color: var(--primary-color); }
+    .menu-item.active, .menu-item:hover { background-color: var(--primary-color); color: white !important; }
+    .menu-item.active i, .menu-item:hover i { color: white !important; }
+    
+    .news-ticker { display: flex; gap: 15px; margin-top: 30px; align-items: center; overflow: hidden; width: 100%;}
+    .badge-news { background-color: var(--primary-color); color: white; padding: 10px 20px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+    .news-ticker-item { background: white; border-radius: 8px; height: 44px; display: flex; align-items: center; overflow: hidden; flex-grow: 1; border: 1px solid #f1f5f9; box-shadow: 0 2px 12px rgba(0,0,0,0.03);}
+    .marquee-content { display: flex; white-space: nowrap; animation: scrollText 25s linear infinite; }
+    .ticker-text { margin-right: 50px; }
+    @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+    /* ==============================================
+       TITLES & SECTIONS
+       ============================================== */
+    .section-title { font-size: 2.2rem; font-weight: 800; color: var(--primary-color); letter-spacing: -0.5px; line-height: 1.2;}
+    .section-title span { color: var(--dark-text); }
+    
+    /* Foto Sejarah Singkat */
+    .history-img {
+        width: 100%;
+        border-radius: 20px;
+        border: 4px solid var(--accent-color); /* Garis bingkai emas */
+        box-shadow: 0 15px 35px rgba(212, 175, 55, 0.25); /* Bayangan emas */
+        object-fit: cover;
+        height: 350px;
     }
-    .hover-scale:hover {
-        transform: scale(1.05);
+
+    /* Program Kerja Card (Desain Minimalis 5 Kolom) */
+    .proker-card-minimal {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        height: 100%;
+        transition: 0.3s;
     }
-    /* Pastikan warna teks tetap bagus saat jadi link */
-    a .text-muted { transition: color 0.3s; }
-    a:hover .text-muted { color: var(--genbi-blue) !important; }
-
-    .artikel-card {
-    border-radius: 20px;
-    overflow: hidden;
-    transition: all .3s ease;
-}
-
-.artikel-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(0,0,0,.1);
-}
-
-.artikel-img-wrapper {
-    height: 220px;
-    overflow: hidden;
-}
-
-.artikel-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform .6s ease;
-}
-
-.artikel-card:hover .artikel-img {
-    transform: scale(1.05);
-}
-
-.accordion-button:not(.collapsed) {
-        background-color: #f8faff;
-        color: var(--genbi-blue);
-        box-shadow: none;
+    .proker-card-minimal:hover {
+        box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
     }
-    .accordion-item {
-        border: 1px solid #eee !important;
-        margin-bottom: 15px;
-        border-radius: 12px !important;
+    .grid-number { 
+        background: var(--primary-light); 
+        color: var(--primary-color); 
+        font-weight: 800; 
+        border-radius: 8px; 
     }
-    .accordion-button {
-        border-radius: 12px !important;
+
+    /* Dokumentasi Terbaru Banner */
+    .doc-banner {
+        background: white;
+        border-radius: 20px;
+        border: 2px solid var(--accent-color);
+        box-shadow: 0 10px 30px rgba(212, 175, 55, 0.15);
     }
+    .doc-banner-img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 16px;
+    }
+    .btn-nav-slider {
+        background-color: var(--accent-color);
+        color: white;
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+    }
+    .btn-nav-slider:hover { background-color: #bfa136; transform: scale(1.05); }
+
+    /* Artikel / GenBI Menulis */
+    .article-section { padding-top: 40px; border-top: 1px solid #e2e8f0; }
+    .article-card { background: white; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; transition: 0.3s; height: 100%; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.02);}
+    .article-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+    .article-img { width: 100%; height: 180px; object-fit: cover; }
+    .article-body { padding: 24px; flex-grow: 1; display: flex; flex-direction: column; }
+    .article-meta { font-size: 0.75rem; color: var(--primary-color); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;}
+    .article-meta span { background: var(--primary-light); padding: 4px 10px; border-radius: 4px; }
+    .article-card h5 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--dark-text); line-height: 1.4;}
+    .article-card p { font-size: 0.85rem; color: var(--gray-text); line-height: 1.6; margin-bottom: 20px; flex-grow: 1;}
+    .article-link { font-size: 0.85rem; font-weight: 600; color: var(--primary-color); text-decoration: none; display: flex; align-items: center; gap: 5px; transition: 0.2s;}
+    .article-link:hover { color: var(--accent-color); gap: 8px;}
+
+    /* Chatbot */
+    .chatbot-widget { position: fixed; right: 20px; bottom: 90px; z-index: 999; background: white; border-radius: 20px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); border: 1px solid #e2e8f0; cursor: pointer; transition: 0.3s; }
+    .chatbot-widget:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+    .chatbot-avatar { width: 45px; height: 45px; background: linear-gradient(135deg, #213D89, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; }
+    .chat-window { position: fixed; right: 20px; bottom: 90px; width: 350px; background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); z-index: 1000; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e2e8f0; transition: 0.3s ease-in-out;}
+    .chat-header { background: var(--primary-color); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .chat-body { padding: 15px; height: 320px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; }
+    .chat-bubble { max-width: 85%; padding: 10px 14px; border-radius: 15px; font-size: 0.85rem; line-height: 1.4; }
+    .bot-bubble { background: white; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 2px; }
+    .user-bubble { background: var(--primary-color); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .chat-footer { padding: 12px; border-top: 1px solid #e2e8f0; background: white; }
+    .q-btn { display: inline-block; background: var(--primary-light); color: var(--primary-color); border: 1px solid var(--primary-color); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; margin: 3px; cursor: pointer; font-weight: 500; transition: 0.2s;}
+    .q-btn:hover { background: var(--primary-color); color: white; }
 </style>
 
-<header class="hero-section position-relative text-center overflow-hidden"
-        style="color: white; height: 100vh;">
-
-    <!-- VIDEO CAROUSEL -->
-    <div id="heroCarousel"
-         class="carousel slide carousel-fade position-absolute top-0 start-0 w-100 h-100"
-         data-bs-ride="carousel"
-         data-bs-interval="7000"
-         style="z-index: -2;">
-
-        <script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    // === GALERI FOTO AUTO SLIDE ===
-    const galleryEl = document.getElementById('galleryCarousel');
-    if (galleryEl) {
-        new bootstrap.Carousel(galleryEl, {
-            interval: 5000,
-            ride: 'carousel',
-            pause: false,
-            wrap: true,
-            touch: true
-        });
-    }
-
-    // === HERO VIDEO CAROUSEL ===
-    const heroCarousel = document.getElementById('heroCarousel');
-    const videos = document.querySelectorAll('.hero-video');
-
-    function pauseAllVideos() {
-        videos.forEach(video => {
-            video.pause();
-            video.currentTime = 0;
-        });
-    }
-
-    if (heroCarousel) {
-        heroCarousel.addEventListener('slide.bs.carousel', pauseAllVideos);
-
-        heroCarousel.addEventListener('slid.bs.carousel', function (event) {
-            const activeVideo = event.relatedTarget.querySelector('video');
-            if (activeVideo) activeVideo.play();
-        });
-
-        const firstVideo = document.querySelector('.carousel-item.active video');
-        if (firstVideo) firstVideo.play();
-    }
-
-});
-</script>
-
-
-        <div class="carousel-inner h-100">
-
-            <!-- VIDEO 1 -->
-            <div class="carousel-item active h-100">
-                <video class="hero-video w-100 h-100"
-                       muted playsinline preload="auto"
-                       style="object-fit: cover;">
-                    <source src="assets/video/raker.mp4" type="video/mp4">
-                </video>
-            </div>
-
-            <!-- VIDEO 2 -->
-            <div class="carousel-item h-100">
-                <video class="hero-video w-100 h-100"
-                       muted playsinline preload="auto"
-                       style="object-fit: cover;">
-                    <source src="assets/video/youthfest.mp4" type="video/mp4">
-                </video>
-            </div>
-
-            <!-- VIDEO 3 -->
-            <div class="carousel-item h-100">
-                <video class="hero-video w-100 h-100"
-                       muted playsinline preload="auto"
-                       style="object-fit: cover;">
-                    <source src="assets/video/semua.mp4" type="video/mp4">
-                </video>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- Overlay cinematic -->
-    <div class="position-absolute top-0 start-0 w-100 h-100"
-         style="background: linear-gradient(rgba(11,31,69,.75), rgba(11,31,69,.85));
-                z-index: -1;">
-    </div>
-
-    <!-- HERO CONTENT -->
-    <div class="container position-relative d-flex flex-column justify-content-center align-items-center h-100">
-        <h1 class="display-2 fw-bold mb-3">
-            Energi untuk <span class="text-gold">Negeri</span>
-        </h1>
-
-        <p class="lead mb-4 mx-auto opacity-75"
-           style="max-width: 700px; color: #e2e8f0;">
-            Komunitas Mahasiswa Penerima Beasiswa Bank Indonesia yang siap
-            menjadi Front Liner, Agent of Change, dan Future Leader.
-        </p>
-    </div>
-
-</header>
-
-
-<section class="container" style="margin-top: -60px; position: relative; z-index: 10;">
-    <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
-        <div class="row text-center align-items-center">
-
-            <!-- ANGGOTA AKTIF -->
-            <div class="col-md-4 mb-3 mb-md-0 border-end border-light">
-                <div class="hover-scale py-2">
-                    <h1 class="fw-bold display-4 mb-0" style="color: var(--genbi-blue);">75</h1>
-                    <p class="text-muted text-uppercase small fw-bold mb-0">
-                        Anggota Aktif
-                    </p>
-                </div>
-            </div>
-
-            <!-- PROGRAM KERJA -->
-            <div class="col-md-4 mb-3 mb-md-0 border-end border-light">
-                <div class="hover-scale py-2">
-                    <h1 class="fw-bold display-4 mb-0" style="color: var(--genbi-blue);">22</h1>
-                    <p class="text-muted text-uppercase small fw-bold mb-0">
-                        Program Kerja
-                    </p>
-                </div>
-            </div>
-
-            <!-- PRESTASI -->
-            <div class="col-md-4">
-                <div class="hover-scale py-2">
-                    <h1 class="fw-bold display-4 mb-0" style="color: var(--genbi-blue);">10+</h1>
-                    <p class="text-muted text-uppercase small fw-bold mb-0">
-                        Prestasi
-                    </p>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-
-<section id="tentang" class="py-5">
-    <div class="container py-5">
-        <div class="row align-items-center">
-            <div class="col-md-6 mb-4">
-                <img src="assets/img/fotobersama.JPG" class="img-fluid rounded-4 shadow-lg" alt="Tentang GenBI">
-            </div>
-            <div class="col-md-6">
-                <h4 class="text-gold fw-bold text-uppercase mb-2">Siapa Kami?</h4>
-                <h2 class="fw-bold mb-4" style="color: var(--genbi-blue);">Generasi Baru Indonesia</h2>
-                <p class="text-secondary lh-lg">
-                    GenBI adalah wadah bagi penerima beasiswa Bank Indonesia untuk mengasah kepemimpinan dan kepekaan sosial. Kami bukan sekadar penerima dana pendidikan, tetapi mitra strategis Bank Indonesia.
-                </p>
-                <div class="d-flex gap-3 mt-4">
-                    <a href="profil.php" class="btn btn-outline-primary rounded-pill px-4">Baca Visi Misi <i class="bi bi-arrow-right"></i></a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="py-5 bg-light">
+<section class="hero-section">
+    <video id="heroVideo" autoplay muted playsinline class="hero-video-bg">
+        <source src="assets/video/raker.mp4" type="video/mp4">
+        Browser Anda tidak mendukung pemutaran video latar belakang.
+    </video>
+    <div class="hero-overlay"></div>
     <div class="container">
+        <div class="col-lg-10">
+            <span class="hero-title-script text-white">Energi untuk Negeri</span>
+            <h1 class="hero-title-main">Generasi Baru <br><span>Indonesia</span></h1>
+            <p class="hero-subtitle">Komunitas Mahasiswa Penerima Beasiswa Bank Indonesia yang siap menjadi Front Liner, Agent of Change, dan Future Leader.</p>
+            <div class="d-flex gap-3">
+                <a href="profil.php" class="btn btn-primary-custom">Tentang Kami</a>
+                <a href="#main-content" class="btn btn-outline-white">Lihat Kegiatan</a>
+            </div>
+        </div>
+    </div>
+</section>
 
-        <!-- HEADER SECTION -->
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+<div class="container" id="main-content">
+    
+    <div class="floating-menu">
+        <a href="artikel.php" class="menu-item"><i class="bi bi-newspaper"></i> BERITA</a>
+        <a href="profil.php" class="menu-item"><i class="bi bi-person-circle"></i> PROFIL</a>
+        <a href="profil.php#struktur" class="menu-item"><i class="bi bi-diagram-3"></i> DEPARTEMENT</a>
+        <a href="dokumentasi.php" class="menu-item"><i class="bi bi-images"></i> GALERI</a>
+        <a href="prestasi.php" class="menu-item"><i class="bi bi-award"></i> PRESTASI</a>
+        <a href="kontak.php" class="menu-item"><i class="bi bi-chat-dots"></i> KONTAK</a>
+    </div>
+
+    <div class="news-ticker mb-5">
+        <div class="news-ticker-item d-flex align-items-center px-3">
+            <div id="typing-text" class="fw-bold text-dark mx-auto"></div>
+        </div>
+    </div>
+
+    <div class="row align-items-center mb-5 pb-4">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <h2 class="section-title mb-3">SEJARAH SINGKAT <br><span>GENBI UIN BANDUNG</span></h2>
+            <p class="text-secondary lh-lg mb-0" style="text-align: justify; font-size: 0.95rem;">
+                Generasi Baru Indonesia (GenBI) merupakan sebuah komunitas penerima beasiswa dari Bank Indonesia yang berdiri sejak 11 November 2011. Komunitas ini dibentuk sebagai wadah pembinaan bagi mahasiswa berprestasi dari berbagai Perguruan Tinggi untuk mengasah kepemimpinan, kepedulian sosial, serta kemampuan adaptasi dalam menghadapi tantangan global.
+                GenBI UIN Bandung aktif melaksanakan berbagai program kerja dedikatif, mewujudkan komitmen nyata sebagai pilar utama transformasi bangsa menuju masa depan yang lebih baik.
+            </p>
+        </div>
+        <div class="col-lg-6 px-lg-4">
+            <img src="assets/img/2025-2026/Dokumentasi/fotobersama.JPG" alt="Sejarah GenBI" class="history-img" onerror="this.src='https://via.placeholder.com/600x400'">
+        </div>
+    </div>
+
+    <div class="mb-5 pb-2">
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-5 g-3">
+            
+            <div class="col">
+                <div class="proker-card-minimal">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="grid-number fs-6 px-3 py-1 mb-0">01</span>
+                        <i class="bi bi-briefcase fs-4 text-warning"></i>
+                    </div>
+                    <p class="text-uppercase text-muted mb-1" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;">Departement</p>
+                    <h4 class="fw-bold mb-0" style="color: var(--primary-color);">HRD</h4>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="proker-card-minimal">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="grid-number fs-6 px-3 py-1 mb-0">02</span>
+                        <i class="bi bi-graph-up-arrow fs-4 text-warning"></i>
+                    </div>
+                    <p class="text-uppercase text-muted mb-1" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;">Departement</p>
+                    <h4 class="fw-bold mb-0" style="color: var(--primary-color);">ECO</h4>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="proker-card-minimal">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="grid-number fs-6 px-3 py-1 mb-0">03</span>
+                        <i class="bi bi-tree fs-4 text-warning"></i>
+                    </div>
+                    <p class="text-uppercase text-muted mb-1" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;">Departement</p>
+                    <h4 class="fw-bold mb-0" style="color: var(--primary-color);">ENVY</h4>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="proker-card-minimal">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="grid-number fs-6 px-3 py-1 mb-0">04</span>
+                        <i class="bi bi-megaphone fs-4 text-warning"></i>
+                    </div>
+                    <p class="text-uppercase text-muted mb-1" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;">Departement</p>
+                    <h4 class="fw-bold mb-0" style="color: var(--primary-color);">MEDCOM</h4>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="proker-card-minimal">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="grid-number fs-6 px-3 py-1 mb-0">05</span>
+                        <i class="bi bi-person-badge fs-4 text-warning"></i>
+                    </div>
+                    <p class="text-uppercase text-muted mb-1" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;">Departement</p>
+                    <h4 class="fw-bold mb-0" style="color: var(--primary-color);">EDU</h4>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <div id="dokumentasiSlider" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                
+                <?php 
+                $active_class = 'active'; // Item pertama harus diberi class 'active'
+                while ($dok = mysqli_fetch_assoc($query_dokumentasi)) : 
+                ?>
+                <div class="carousel-item <?php echo $active_class; ?>" data-bs-interval="4000">
+                    <div class="doc-banner p-4">
+                        <div class="row align-items-center">
+                            <div class="col-lg-5 mb-3 mb-lg-0">
+                                <img src="assets/img/2025-2026/Dokumentasi/<?php echo $dok['gambar_utama']; ?>" class="doc-banner-img" onerror="this.src='https://via.placeholder.com/600x400'">
+                            </div>
+                            <div class="col-lg-7 d-flex flex-column flex-md-row justify-content-between align-items-md-center px-lg-4">
+                                <div>
+                                    <h2 class="section-title mb-2 fs-3">DOKUMENTASI <br><span>TERBARU</span></h2>
+                                    <h5 class="fw-bold text-dark mb-1"><?php echo $dok['judul']; ?></h5>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 mt-1"><?php echo $dok['kategori']; ?></span>
+                                </div>
+                                <div class="d-flex gap-2 mt-4 mt-md-0">
+                                    <button class="btn-nav-slider" type="button" data-bs-target="#dokumentasiSlider" data-bs-slide="prev"><i class="bi bi-chevron-left fs-5"></i></button>
+                                    <button class="btn-nav-slider" type="button" data-bs-target="#dokumentasiSlider" data-bs-slide="next"><i class="bi bi-chevron-right fs-5"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php 
+                $active_class = ''; // Kosongkan class active untuk looping selanjutnya
+                endwhile; 
+                ?>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="article-section mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4 pb-2">
             <div>
-                <h2 class="fw-bold mb-1">
-                    <span class="text-primary">GenBI</span>
-                    <span class="text-danger">Menulis</span>
-                </h2>
-                <p class="text-muted mb-0">
-                    Kabar terbaru, opini, dan dokumentasi kegiatan kami.
-                </p>
+                <h2 class="section-title mb-0">GENBI JOURNAL</h2>
             </div>
-            <a href="artikel.php" class="fw-semibold text-primary text-decoration-none">
-                Lihat Semua →
-            </a>
+            <a href="blog.php" class="btn btn-outline-teal d-none d-md-inline-block">Lihat Semua <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
 
-        <!-- DATA ARTIKEL -->
-        <?php
-$artikel = [
-    [
-        "kategori" => "Edukasi",
-        "warna" => "primary",
-        "judul" => "Tips Menggunakan QRIS",
-        "gambar" => "cara bayar pakai qris.png"
-    ],
-    [
-        "kategori" => "Opini",
-        "warna" => "danger",
-        "judul" => "Cinta Bangga Rupiah",
-        "gambar" => "cbp.png"
-    ]
-];
-?>
-
-        <!-- CARD ARTIKEL -->
-        <div class="row g-4">
-            <?php foreach($artikel as $item): ?>
-            <div class="col-md-4">
-                <div class="card artikel-card h-100 border-0 shadow-sm">
-
-                    <!-- FOTO -->
-                    <div class="artikel-img-wrapper">
-                        <img src="assets/img/<?php echo rawurlencode($item['gambar']); ?>"
-                             alt="<?php echo $item['judul']; ?>"
-                             class="artikel-img"
-                             loading="lazy"
-                             onerror="this.src='https://via.placeholder.com/600x400?text=GenBI+Article'">
-                    </div>
-
-                    <div class="card-body">
-                        <span class="badge bg-<?php echo $item['warna']; ?>-subtle text-<?php echo $item['warna']; ?> mb-2">
-                            <?php echo $item['kategori']; ?>
-                        </span>
-
-                        <h5 class="fw-bold">
-                            <?php echo $item['judul']; ?>
-                        </h5>
-
-                        <a href="#" class="text-danger fw-semibold text-decoration-none">
-                            Baca Selengkapnya →
-                        </a>
-                    </div>
-
-                </div>
-            </div>
-            <?php endforeach; ?>
-        </div>
-
-    </div>
-</section>
-
-<section class="py-5 bg-white">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-end mb-4">
-            <div>
-                <h2 class="fw-bold" style="color: var(--genbi-blue);">
-                    Dokumentasi <span class="text-gold">Kegiatan</span>
-                </h2>
-                <p class="text-muted mb-0">Momen seru kebersamaan GenBI.</p>
-            </div>
-            <a href="dokumentasi.php" class="btn btn-outline-primary rounded-pill px-4">
-                Lihat Dokumentasi <i class="bi bi-arrow-right"></i>
-            </a>
-        </div>
-
-        <!-- ROW UTAMA -->
-        <div class="row g-3">
-
-            <!-- SLIDER FOTO BESAR -->
-            <div class="col-md-6">
-                <div id="galleryCarousel"
-                class="carousel slide h-100"
-                data-bs-ride="carousel"
-                data-bs-interval="5000"
-                data-bs-pause="false">
-
-
-                    <div class="carousel-inner rounded-4 shadow-sm h-100">
-
-                        <div class="carousel-item active">
-                            <div class="gallery-card" style="height: 400px;">
-                                <img src="assets/img/youthfest.jpeg" class="w-100 h-100" alt="Youth Fest 2025">
-                                <div class="card-img-overlay gallery-overlay d-flex align-items-end p-4">
-                                    <div class="text-white">
-                                        <h4 class="fw-bold mb-0">Youth Fest 2025</h4>
-                                    </div>
-                                </div>
-                            </div>
+        <div class="row g-4 pt-2">
+            <?php while ($artikel = mysqli_fetch_assoc($query_artikel)) : ?>
+            <div class="col-lg-4 col-md-6">
+                <div class="article-card">
+                    <img src="<?php echo $artikel['gambar']; ?>" class="article-img" onerror="this.src='https://via.placeholder.com/400x250'">
+                    <div class="article-body">
+                        <div class="article-meta">
+                            <i class="bi bi-clock ms-2"></i> <?php echo $artikel['tanggal']; ?>
                         </div>
-
-                        <div class="carousel-item">
-                            <div class="gallery-card" style="height: 400px;">
-                                <img src="assets/img/raker.jpg" class="w-100 h-100" alt="Rapat Kerja">
-                                <div class="card-img-overlay gallery-overlay d-flex align-items-end p-4">
-                                    <div class="text-white">
-                                        <h4 class="fw-bold mb-0">Rapat Kerja</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="carousel-item">
-                            <div class="gallery-card" style="height: 400px;">
-                                <img src="assets/img/yf1.jpeg" class="w-100 h-100" alt="Youth Fest 2025">
-                                <div class="card-img-overlay gallery-overlay d-flex align-items-end p-4">
-                                    <div class="text-white">
-                                        <h4 class="fw-bold mb-0">Youth Fest 2025</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon"></span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next">
-                        <span class="carousel-control-next-icon"></span>
-                    </button>
-
-                </div>
-            </div>
-
-            <!-- GALERI KECIL -->
-            <div class="col-md-6">
-                <div class="row g-3">
-                    <div class="col-6">
-                        <div class="gallery-card rounded-4 shadow-sm" style="height:190px;">
-                            <img src="assets/img/youthfest.jpeg">
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="gallery-card rounded-4 shadow-sm" style="height:190px;">
-                            <img src="assets/img/raker.JPG">
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="gallery-card rounded-4 shadow-sm" style="height:190px;">
-                            <img src="assets/img/gencar1.jpg">
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="gallery-card rounded-4 shadow-sm" style="height:190px;">
-                            <img src="assets/img/yf.jpeg">
-                        </div>
+                        
+                        <h5><?php echo $artikel['judul']; ?></h5>
+                        
+                        <p><?php echo substr(strip_tags($artikel['isi']), 0, 100); ?>...</p>
+                        
+                        <a href="baca_artikel.php?id=<?php echo $artikel['id']; ?>" class="article-link mt-auto">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
-
+            <?php endwhile; ?>
         </div>
     </div>
-</section>
+    
+</div>
 
-<section class="py-5 bg-white">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold" style="color: var(--genbi-blue);">Pertanyaan <span class="text-gold">Umum</span></h2>
-            <p class="text-muted">Segala hal yang perlu kamu ketahui tentang GenBI dan Beasiswa Bank Indonesia.</p>
-        </div>
-
-        <div class="row justify-content-center">
-            <div class="col-md-10">
-                <div class="accordion accordion-flush shadow-sm rounded-4 overflow-hidden" id="faqGenBI">
-                    
-                    <div class="accordion-item border mb-2 rounded-3">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
-                                Apa sih GenBI itu?
-                            </button>
-                        </h2>
-                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqGenBI">
-                            <div class="accordion-body text-secondary">
-                                <strong>GenBI (Generasi Baru Indonesia)</strong> adalah komunitas bagi para mahasiswa penerima beasiswa Bank Indonesia. GenBI tidak hanya menerima bantuan dana pendidikan, tetapi juga mendapatkan pembinaan karakter, kepemimpinan, dan keterlibatan dalam berbagai kegiatan sosial, edukasi, serta kampanye cinta rupiah dan literasi keuangan.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-item border mb-2 rounded-3">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
-                                Apa saja persyaratan Beasiswa Bank Indonesia?
-                            </button>
-                        </h2>
-                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqGenBI">
-    <div class="accordion-body text-secondary">
-        Berikut kriteria penerima Beasiswa S1 Reguler Bank Indonesia:
-        <ul class="mt-2">
-            <li>Mahasiswa aktif program S1 (tidak dalam status cuti akademik).</li>
-            <li>Telah menyelesaikan minimal 40 SKS atau berada di semester 3.</li>
-            <li>IPK minimal 3,00 (skala 4,00).</li>
-            <li>Maksimal berusia tidak lebih dari 23 tahun atau belum berusia 24 tahun saat ditetapkan sebagai penerima.</li>
-            <li>Tidak memiliki hubungan keluarga yang terafiliasi dengan Bank Indonesia.</li>
-            <li>Diutamakan berasal dari latar belakang ekonomi keluarga kurang mampu (pra sejahtera).</li>
-            <li>Membuat resume pribadi dan motivation letter dalam bahasa Indonesia.</li>
-            <li>Menyertakan 1 surat rekomendasi (akademik atau nonakademik).</li>
-            <li>Tidak sedang menerima beasiswa dan/atau berada dalam status ikatan dinas dari lembaga lain.</li>
-            <li>Memiliki pengalaman kegiatan sosial yang berdampak bagi masyarakat.</li>
-            <li>Bersedia berperan aktif dalam kegiatan GenBI dan program Bank Indonesia.</li>
-        </ul>
+<div class="chatbot-widget" id="botTrigger" onclick="toggleChat()">
+    <div class="chatbot-avatar"><i class="bi bi-robot"></i></div>
+    <div class="chatbot-info text-dark">
+        <small class="text-muted d-block lh-sm">Tanya GenBI-Bot</small>
+        <span class="fw-bold" style="font-size: 0.85rem;">Cari info beasiswa / GenBI?</span>
     </div>
 </div>
 
-
-                    <div class="accordion-item border mb-2 rounded-3">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
-                                Apa keuntungan menjadi anggota GenBI?
-                            </button>
-                        </h2>
-                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqGenBI">
-    <div class="accordion-body text-secondary">
-        Menjadi anggota GenBI memberikan banyak manfaat, antara lain:
-        <ul class="mt-3">
-            <li>Mendapatkan bantuan dana pendidikan dari Bank Indonesia.</li>
-            <li>Mengikuti pelatihan dan pembinaan <i>soft skills</i> seperti kepemimpinan, komunikasi, dan public speaking.</li>
-            <li>Memperluas jaringan relasi nasional antar penerima Beasiswa Bank Indonesia.</li>
-            <li>Berpartisipasi dalam kegiatan sosial, edukasi literasi keuangan, dan kampanye Cinta Rupiah.</li>
-            <li>Mengembangkan pengalaman mengelola program kerja dan kegiatan organisasi.</li>
-        </ul>
-        GenBI bukan hanya tentang beasiswa, tetapi tentang pembentukan karakter dan kontribusi nyata untuk negeri.
+<div class="chat-window d-none" id="chatWin">
+    <div class="chat-header">
+        <span><i class="bi bi-robot me-2"></i> Pusat Info Pintar</span>
+        <button class="border-0 bg-transparent text-white" onclick="toggleChat()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="chat-body" id="chatMsg">
+        <div class="chat-bubble bot-bubble">Halo! 👋 Saya asisten pintar GenBI UIN Bandung. Silakan pilih informasi yang ingin kamu ketahui:</div>
+    </div>
+    <div class="chat-footer">
+        <button class="q-btn" onclick="askBot('genbi')">🎓 Apa itu GenBI?</button>
+        <button class="q-btn" onclick="askBot('visi')">🎯 Visi, Misi & Tujuan</button>
+        <button class="q-btn" onclick="askBot('bi')">🏦 Bank Indonesia</button>
+        <button class="q-btn" onclick="askBot('benefit')">🎁 Benefit Beasiswa</button>
+        <button class="q-btn" onclick="askBot('syarat')">📋 Syarat & Daftar</button>
+        <button class="q-btn" onclick="askBot('jadwal')">🗓️ Jadwal Pendaftaran</button>
+        <button class="q-btn" onclick="askBot('berkas')">📄 Berkas Persyaratan</button>
+        <button class="q-btn" onclick="askBot('seleksi')">📝 Tahapan Seleksi</button>
+        <button class="q-btn" onclick="askBot('kewajiban')">🤝 Kewajiban Anggota</button>
+        <button class="q-btn" onclick="askBot('tips')">✨ Tips Lolos</button>
+        <button class="q-btn" onclick="askBot('faq')">❓ FAQ</button>
     </div>
 </div>
-
-
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="py-5" style="background-color: #f8faff;">
-<div class="text-center mb-5">
-<div class="container py-5">
-    <div class="text-center">
-        <p class="mb-0" style="
-            font-family: 'Gochi Hand', cursive; 
-            font-size: 1.5rem; 
-            color: #555;
-            letter-spacing: 0.5px;
-        ">
-            Ingin Tau Kami Lebih Dalam atau Penasaran tentang Beasiswa Bank Indonesia? 
-            <span style="color: #f0932b;"></span>
-        </p>
-        
-        <h2 class="display-2 mb-0" style="
-            font-family: 'Gochi Hand', cursive; 
-            font-weight: 400;
-            display: inline-block;
-            position: relative;
-            padding-bottom: 20px;
-        ">
-            <span style="color: #1e3a8a;">Let's</span> 
-            <span style="color: #ce3a3a; position: relative;">Connect!
-                <svg class="position-absolute start-0" style="bottom: -10px; width: 110%; left: -5% !important;" height="20" viewBox="0 0 100 20" preserveAspectRatio="none">
-                    <path d="M5 5C30 2 70 8 95 3" stroke="#ce3a3a" stroke-width="2.5" fill="transparent" stroke-linecap="round"/>
-                    <path d="M8 10C35 7 75 13 92 8" stroke="#ce3a3a" stroke-width="2" fill="transparent" stroke-linecap="round"/>
-                    <path d="M12 15C40 12 80 18 88 14" stroke="#ce3a3a" stroke-width="1.5" fill="transparent" stroke-linecap="round"/>
-                </svg>
-            </span>
-        </h2>
-        
-        <p class="mt-3" style="
-            font-family: 'Gochi Hand', cursive; 
-            font-size: 1.8rem;
-            color: #444;
-        ">
-            Terhubung Langsung Bersama GenBI.
-        </p>
-    </div>
-</div>
-        <div class="row g-4 justify-content-center">
-            
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm p-4 text-center rounded-4 hover-effect">
-                    <div class="icon-box mx-auto mb-3" style="width:60px; height:60px; background:#e0f2fe; color:var(--genbi-blue); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
-                        <i class="bi bi-geo-alt-fill"></i>
-                    </div>
-                    <h5 class="fw-bold" style="color: var(--genbi-blue);">Alamat</h5>
-                    <p class="text-muted small mb-0">
-                        UIN Sunan Gunung Djati Bandung<br>Jl. AH. Nasution No.105, Cipadung Wetan, Kec. Cibiru, Kota Bandung, Jawa Barat 40614
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm p-4 text-center rounded-4 hover-effect">
-                    <div class="icon-box mx-auto mb-3" style="width:60px; height:60px; background:#fee2e2; color:var(--genbi-red); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
-                        <i class="bi bi-envelope-fill"></i>
-                    </div>
-                    <h5 class="fw-bold" style="color: var(--genbi-blue);">Email & Telepon</h5>
-                    <p class="text-muted small mb-0">
-                        genbiuinbandung27@gmail.com<br>+62 812-3456-7890
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-    <div class="card h-100 border-0 shadow-sm p-4 text-center rounded-4 hover-effect">
-        <div class="icon-box mx-auto mb-3" style="width:60px; height:60px; background:#f3f4f6; color:#333; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
-            <i class="bi bi-share"></i> </div>
-        <h5 class="fw-bold" style="color: var(--genbi-blue);">Media Sosial</h5>
-        <div class="d-flex justify-content-center gap-2 mt-2">
-            <a href="https://instagram.com/genbi_uinbdg" target="_blank" class="btn btn-sm btn-outline-danger rounded-circle">
-                <i class="bi bi-instagram"></i>
-            </a>
-            
-            <a href="https://tiktok.com/@genbi_uinbdg" target="_blank" class="btn btn-sm btn-outline-dark rounded-circle">
-                <i class="bi bi-tiktok"></i>
-            </a>
-            
-            <a href="https://youtube.com/c/GENBIUINBANDUNG" target="_blank" class="btn btn-sm btn-outline-primary rounded-circle">
-                <i class="bi bi-youtube"></i>
-            </a>
-
-            <a href="https://linkedin.com/in/GenBIUINBandung" target="_blank" class="btn btn-sm btn-outline-info rounded-circle">
-                <i class="bi bi-linkedin"></i>
-            </a>
-        </div>
-    </div>
-</div>
-
-        </div>
-    </div>
-</section>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const carousel = document.getElementById('heroCarousel');
-    const videos = document.querySelectorAll('.hero-video');
+// Fungsi Chatbot (Sudah ada di kodemu sebelumnya)
+function toggleChat() {
+    const win = document.getElementById('chatWin');
+    win.classList.toggle('d-none');
+}
 
-    function pauseAllVideos() {
-        videos.forEach(video => {
-            video.pause();
-            video.currentTime = 0;
+function askBot(kategori) {
+    const chatMsg = document.getElementById('chatMsg');
+    chatMsg.innerHTML += '<div class="chat-bubble user-bubble">Saya ingin tanya tentang: ' + kategori + '</div>';
+    
+    fetch('chatbot.php', {
+        method: 'POST',
+        body: 'pesan=' + kategori,
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+    }).then(r => r.text()).then(data => {
+        chatMsg.innerHTML += '<div class="chat-bubble bot-bubble">' + data + '</div>';
+        chatMsg.scrollTop = chatMsg.scrollHeight;
+    });
+}
+
+// 1. Fungsi Membatasi Video Hanya 5 Detik
+document.addEventListener("DOMContentLoaded", function() {
+    const heroVideo = document.getElementById("heroVideo");
+    
+    if (heroVideo) {
+        heroVideo.addEventListener('timeupdate', function() {
+            if (this.currentTime >= 5) {
+                this.pause();
+                this.currentTime = 0;
+                this.play();
+            }
         });
     }
 
-    carousel.addEventListener('slide.bs.carousel', function () {
-        pauseAllVideos();
-    });
+    // 2. Efek Typing "Welcome"
+    const textElement = document.getElementById("typing-text");
+    const text = "✨ Welcome to Website GenBI UIN Bandung ✨";
+    let i = 0;
 
-    carousel.addEventListener('slid.bs.carousel', function (event) {
-        const activeVideo = event.relatedTarget.querySelector('video');
-        if (activeVideo) {
-            activeVideo.play();
+    function typeWriter() {
+        if (i < text.length) {
+            textElement.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typeWriter, 100);
+        } else {
+            setTimeout(() => {
+                textElement.innerHTML = "";
+                i = 0;
+                typeWriter();
+            }, 2000);
         }
-    });
-
-    // Play first video
-    const firstVideo = document.querySelector('.carousel-item.active video');
-    if (firstVideo) {
-        firstVideo.play();
     }
+    typeWriter();
 });
 </script>
-
 <?php 
 // 2. Panggil Footer
 include 'includes/footer.php'; 

@@ -1,6 +1,7 @@
 <?php 
 include 'includes/header.php'; 
 include 'includes/navbar.php'; 
+include 'koneksi.php'; // Panggil koneksi database
 ?>
 
 <style>
@@ -14,9 +15,8 @@ include 'includes/navbar.php';
     .main-img-container img {
         width: 100%;
         height: 100%;
-        object-fit: cover; /* Memotong gambar secara proporsional */
+        object-fit: cover; 
     }
-
     /* Thumbnail Galeri */
     .gallery-img {
         cursor: pointer;
@@ -30,7 +30,6 @@ include 'includes/navbar.php';
         transform: scale(1.05);
         filter: brightness(0.8);
     }
-
     /* Teks Deskripsi Justify */
     .description-text {
         text-align: justify;
@@ -39,7 +38,6 @@ include 'includes/navbar.php';
         font-size: 1.1rem;
         color: #4a4a4a;
     }
-
     .sidebar-gallery {
         background-color: #f8f9fa;
         border-radius: 15px;
@@ -50,33 +48,18 @@ include 'includes/navbar.php';
 <div class="container py-5">
 
 <?php
-$id = $_GET['id'] ?? '';
+// Ambil ID dari URL dengan pengamanan fungsi mysqli_real_escape_string
+$id = isset($_GET['id']) ? mysqli_real_escape_string($koneksi, $_GET['id']) : '';
 
-$kegiatan = [
-    'raker' => [
-        'judul' => 'Rapat Kerja 2026: Menyatukan Potensi, Menggerakkan Aksi Demi Terwujudnya GenBI Unggul dan Berprestasi',
-        'tanggal' => '6 Desember 2025',
-        'deskripsi' => 'Rapat kerja dilaksanakan untuk menyusun arah gerak organisasi selama satu periode. Seluruh departemen mempresentasikan program kerja unggulan serta strategi pencapaiannya untuk memastikan sinergi antar departemen berjalan maksimal demi kemajuan organisasi.',
-        // FOTO PERTAMA (index 0) adalah FOTO UTAMA. 
-        // Ganti 'raker_utama.jpg' dengan nama file asli Anda di folder assets/img/
-        'foto' => ['raker.jpg', 'raker1.jpg', 'raker2.jpg', 'raker3.jpg', 'raker4.jpg', 'raker5.jpg', 'raker6.jpg']
-    ],
-    'career-path' => [
-        'judul' => 'GenBI Career Path 2026',
-        'tanggal' => '07 Februari 2026',
-        'deskripsi' => 'Kegiatan ini membantu anggota memahami dunia kerja melalui sesi bedah CV dan sharing session bersama praktisi profesional untuk membekali mahasiswa dengan soft skill yang dibutuhkan industri.',
-        'foto' => ['gencar1.jpg', 'gencar2.jpg', 'gencar3.jpg']
-    ],
-    'youthfest' => [
-        'judul' => 'GenBI Youthfest 2025: Festival Kreativitas',
-        'tanggal' => '15-16 November 2025',
-        'deskripsi' => 'Festival kreatif untuk generasi Z yang menggabungkan seni, literasi digital, kompetisi inovasi, dan hiburan edukatif untuk mendorong kreativitas mahasiswa di era digital.',
-        'foto' => ['youthfest.jpeg', 'yf.jpeg', 'yf1.jpeg', 'yf2.jpeg']
-    ]
-];
+// 1. Query untuk mengambil detail kegiatan utama
+$query_kegiatan = mysqli_query($koneksi, "SELECT * FROM kegiatan WHERE id = '$id'");
+$data = mysqli_fetch_assoc($query_kegiatan);
 
-if(isset($kegiatan[$id])):
-    $data = $kegiatan[$id];
+// Jika kegiatan ditemukan di database
+if($data):
+    
+    // 2. Query untuk mengambil semua foto galeri yang terkait dengan kegiatan ini
+    $query_galeri = mysqli_query($koneksi, "SELECT foto FROM galeri_kegiatan WHERE kegiatan_id = '$id'");
 ?>
     <a href="dokumentasi.php" class="text-decoration-none text-muted mb-3 d-inline-block">
         <i class="bi bi-arrow-left"></i> Kembali ke Dokumentasi
@@ -92,7 +75,7 @@ if(isset($kegiatan[$id])):
     <div class="row mt-4">
         <div class="col-lg-8 mb-4">
             <div class="main-img-container shadow-sm mb-4">
-                <img src="assets/img/<?php echo $data['foto'][0]; ?>" alt="Dokumentasi Utama">
+                <img src="assets/img/2025-2026/Dokumentasi/<?php echo rawurlencode($data['gambar_utama']); ?>" alt="Dokumentasi Utama" onerror="this.src='https://via.placeholder.com/800x450?text=Gambar+Tidak+Ditemukan'">
             </div>
 
             <div class="description-text">
@@ -104,18 +87,21 @@ if(isset($kegiatan[$id])):
             <div class="sidebar-gallery shadow-sm">
                 <h5 class="fw-bold mb-3"><i class="bi bi-images me-2 text-danger"></i>Galeri Foto</h5>
                 <div class="row g-2">
-                    <?php foreach($data['foto'] as $foto): ?>
+                    
+                    <?php while($galeri = mysqli_fetch_assoc($query_galeri)): ?>
                         <div class="col-6">
-                            <img src="assets/img/<?php echo $foto; ?>"
+                            <img src="assets/img/2025-2026/Dokumentasi/<?php echo rawurlencode($galeri['foto']); ?>"
                                  class="img-fluid gallery-img shadow-sm"
                                  data-bs-toggle="modal"
                                  data-bs-target="#imageModal"
                                  onclick="showImage(this.src)"
+                                 onerror="this.src='https://via.placeholder.com/150x120?text=Error'"
                                  alt="Galeri">
                         </div>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
+
                 </div>
-                <p class="small text-muted mt-3 mb-0 italic">* Klik gambar untuk memperbesar</p>
+                <p class="small text-muted mt-3 mb-0 fst-italic">* Klik gambar untuk memperbesar</p>
             </div>
         </div>
     </div>

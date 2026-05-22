@@ -1,4 +1,11 @@
-<?php include 'includes/header.php'; include 'includes/navbar.php'; ?>
+<?php 
+include 'includes/header.php'; 
+include 'includes/navbar.php'; 
+include 'koneksi.php'; 
+
+// Ambil semua data kegiatan dari database
+$query = mysqli_query($koneksi, "SELECT * FROM kegiatan");
+?>
 
 <style>
     .card-blog {
@@ -8,24 +15,19 @@
         overflow: hidden;
         background: #ffffff;
     }
-
     .card-blog:hover {
         transform: translateY(-6px);
         box-shadow: 0 15px 30px rgba(0,0,0,0.1);
     }
-
     .card-img-top {
         height: 250px;
         object-fit: cover;
     }
-
     .badge-cat {
         font-size: 0.75rem;
         padding: 6px 14px;
         border-radius: 20px;
     }
-
-    /* Tambahan agar tinggi judul konsisten (Opsional) */
     .card-blog h5 {
         min-height: 3.5rem;
         display: -webkit-box;
@@ -36,7 +38,6 @@
 </style>
 
 <div class="container py-5">
-
     <div class="text-center mb-5">
         <h2 class="fw-bold display-5" style="color: var(--genbi-blue);">
             GenBI <span class="text-warning">Dokumentasi</span>
@@ -47,67 +48,33 @@
     </div>
 
     <div class="row g-4">
-
+        <?php while ($row = mysqli_fetch_assoc($query)) : 
+            // Menentukan warna badge berdasarkan kategori
+            $warna_badge = 'primary';
+            if($row['kategori'] == 'Edukasi') $warna_badge = 'success';
+            if($row['kategori'] == 'Event') $warna_badge = 'warning text-dark';
+        ?>
         <div class="col-md-4">
             <div class="card card-blog h-100 shadow-sm">
-                <img src="assets/img/raker.jpg" class="card-img-top" alt="Rapat Kerja">
+                <img src="assets/img/2025-2026/Dokumentasi/<?php echo $row['gambar_utama']; ?>" class="card-img-top" alt="<?php echo $row['judul']; ?>">
                 <div class="card-body p-4 d-flex flex-column"> 
-                    <div class="mb-2">
-                        <span class="badge bg-primary badge-cat">Internal</span>
+                    <div class="mb-2 text-center">
+                        <span class="badge bg-<?php echo $warna_badge; ?> badge-cat"><?php echo $row['kategori']; ?></span>
                     </div>
 
-                    <h5 class="fw-bold mb-3">
-                        Rapat Kerja 2026: Menyatukan Potensi, Menggerakkan Aksi Demi Terwujudnya GenBI Unggul dan Berprestasi
+                    <h5 class="fw-bold mb-3 text-center">
+                        <?php echo $row['judul']; ?>
                     </h5>
 
-                    <a href="detail-dokumentasi.php?id=raker"
-                       class="btn btn-outline-primary w-100 rounded-pill fw-bold mt-auto"> 
+                    <a href="detail-dokumentasi.php?id=<?php echo $row['id']; ?>"
+                       class="btn btn-outline-<?php echo ($row['kategori'] == 'Event') ? 'warning text-dark' : $warna_badge; ?> w-100 rounded-pill fw-bold mt-auto"> 
                         Lihat Dokumentasi
                     </a>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card card-blog h-100 shadow-sm">
-                <img src="assets/img/gencarr.jpeg" class="card-img-top" alt="Career Path">
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="mb-2">
-                        <span class="badge bg-success badge-cat">Edukasi</span>
-                    </div>
-
-                    <h5 class="fw-bold mb-3">
-                        GenBI Career Path: Strategi Terbaik Memasuki Dunia Kerja
-                    </h5>
-
-                    <a href="detail-dokumentasi.php?id=career-path"
-                       class="btn btn-outline-success w-100 rounded-pill fw-bold mt-auto">
-                        Lihat Dokumentasi
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card card-blog h-100 shadow-sm">
-                <img src="assets/img/youthfest.jpeg" class="card-img-top" alt="Youthfest">
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="mb-2">
-                        <span class="badge bg-warning text-dark badge-cat">Event</span>
-                    </div>
-
-                    <h5 class="fw-bold mb-3">
-                        GenBI Youthfest 2025: Festival Kreativitas
-                    </h5>
-
-                    <a href="detail-dokumentasi.php?id=youthfest"
-                       class="btn btn-outline-warning text-dark w-100 rounded-pill fw-bold mt-auto">
-                        Lihat Dokumentasi
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div> </div> 
+        <?php endwhile; ?>
+    </div> 
+</div> 
     
-    <?php include 'includes/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>
